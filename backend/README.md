@@ -6,10 +6,58 @@ This is the backend API for the Jumooh Platform project. It's built with Django 
 
 - Django + Django REST Framework API
 - JWT Authentication (using `rest_framework_simplejwt`)
-- Configurable database (PostgreSQL recommended; uses `DATABASE_URL`)
+- Neon PostgreSQL database in production (`DATABASE_URL`)
+- Cloudinary storage for uploaded media
 - Project & category management with image upload support
 - Multilingual support (English/Arabic)
 - Admin interface for content management
+
+## Production
+
+- **API root:** <https://pervasion-api.vercel.app/api/>
+- **Django admin:** <https://pervasion-api.vercel.app/admin/>
+- **Frontend:** <https://pervasion.vercel.app/>
+
+The backend is deployed to Vercel from this directory. The frontend is a
+separate Vercel project and should use this environment variable:
+
+```env
+VITE_API_URL=https://pervasion-api.vercel.app/api
+```
+
+Set it in the frontend Vercel project's environment variables and redeploy
+the frontend after changing it.
+
+### Backend production environment
+
+Configure these variables in the backend Vercel project. Keep credentials in
+Vercel's environment settings; do not commit them to the repository.
+
+```text
+DEBUG=False
+SECRET_KEY=<production-only Django secret>
+DATABASE_URL=<Neon PostgreSQL connection string>
+DB_CONN_MAX_AGE=0
+ALLOWED_HOSTS=pervasion-api.vercel.app
+CORS_ALLOWED_ORIGINS=https://pervasion.vercel.app
+FRONTEND_URL=https://pervasion.vercel.app
+CLOUDINARY_CLOUD_NAME=<Cloudinary cloud name>
+CLOUDINARY_API_KEY=<Cloudinary API key>
+CLOUDINARY_API_SECRET=<Cloudinary API secret>
+EMAIL_HOST=<SMTP host>
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=<SMTP username>
+EMAIL_HOST_PASSWORD=<SMTP password>
+DEFAULT_FROM_EMAIL=<verified sender email>
+```
+
+After the backend project is configured, apply the existing Django migrations
+to the production Neon database before using API endpoints. Confirm the
+database URL targets the intended Neon database before running migrations.
+Create the admin account against that same database with Django's
+`createsuperuser` management command. Uploaded media is stored in Cloudinary;
+existing local media files are not moved automatically.
 
 ## Project Structure
 
