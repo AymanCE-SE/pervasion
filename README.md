@@ -1,12 +1,19 @@
 # Jumooh Media Portfolio
 
-A modern platform application showcasing creative design works, deployed at [jumoohmedia.com](https://jumoohmedia.com).
+A modern platform application showcasing creative design works, deployed on Vercel.
 
 ## Production Deployment
 
-- **Frontend**: [jumoohmedia.com](https://jumoohmedia.com)
-- **API**: [jumoohmedia.com/api](https://jumoohmedia.com/api)
-- **Admin**: [jumoohmedia.com/admin](https://jumoohmedia.com/admin)
+- **Frontend**: [pervasion.vercel.app](https://pervasion.vercel.app/)
+- **API root**: [pervasion-api.vercel.app/api](https://pervasion-api.vercel.app/api/)
+- **Django admin**: [pervasion-api.vercel.app/admin](https://pervasion-api.vercel.app/admin/)
+
+The frontend and backend are separate Vercel projects. Set this environment
+variable in the frontend Vercel project, then redeploy the frontend:
+
+```env
+VITE_API_URL=https://pervasion-api.vercel.app/api
+```
 
 
 ## Technology Stack
@@ -163,9 +170,8 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 DATABASE_URL=sqlite:///db.sqlite3  # For development
 # DATABASE_URL=postgres://user:password@localhost:5432/dbname  # For production
 
-# CORS (development convenience -> tighten in production)
-CORS_ALLOW_ALL_ORIGINS=True  # OK for local dev only
-# CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+# CORS (use your Vercel frontend origin in production)
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 
 # Media files
 MEDIA_URL=/media/
@@ -179,9 +185,9 @@ MEDIA_ROOT=media/
 ### Frontend (`.env` in `frontend/`)
 
 ```env
-# Base API URL used by the frontend client. Prefer a relative value in production.
-VITE_API_URL=/api          # recommended for same-origin deployments
-# For local development when backend runs separately:
+# Production API URL (set this in the frontend Vercel project)
+VITE_API_URL=https://pervasion-api.vercel.app/api
+# Local development when backend runs separately:
 # VITE_API_URL=http://localhost:8000/api
 VITE_APP_NAME=Portfolio
 VITE_APP_DESCRIPTION=A modern portfolio application
@@ -213,24 +219,39 @@ npm test
 
 ## Deployment
 
-### Backend
+### Backend (Vercel)
 
-1. Set up a production server (e.g., Gunicorn with Nginx)
-2. Configure environment variables
-3. Set up a production database (PostgreSQL)
-4. Collect static files:
-   ```bash
-   python manage.py collectstatic --noinput
-   ```
-5. Set up a process manager (e.g., systemd, Supervisor)
+The Django backend is deployed as a separate Vercel project with the project
+root directory set to `backend`. Configure the following environment variables
+in the backend Vercel project; keep all credentials out of Git:
+
+```text
+DEBUG=False
+SECRET_KEY=<production-only Django secret>
+DATABASE_URL=<Neon PostgreSQL connection string>
+DB_CONN_MAX_AGE=0
+ALLOWED_HOSTS=pervasion-api.vercel.app
+CORS_ALLOWED_ORIGINS=https://pervasion.vercel.app
+FRONTEND_URL=https://pervasion.vercel.app
+CLOUDINARY_CLOUD_NAME=<Cloudinary cloud name>
+CLOUDINARY_API_KEY=<Cloudinary API key>
+CLOUDINARY_API_SECRET=<Cloudinary API secret>
+```
+
+Configure SMTP environment variables as well if production email is needed.
+After setting up Neon, apply Django migrations to that database and create an
+admin user. See [backend/README.md](./backend/README.md) for backend setup
+details.
 
 ### Frontend
 
-1. Build for production:
+1. Set `VITE_API_URL` to `https://pervasion-api.vercel.app/api` in the
+   frontend Vercel project.
+2. Build for production:
    ```bash
    npm run build
    ```
-2. Deploy the `dist` directory to a static file server or CDN
+3. Redeploy the frontend project so the new API URL is included in the build.
 
 ## Contributing
 
