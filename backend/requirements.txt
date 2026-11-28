@@ -1,9 +1,9 @@
 # Django and REST Framework
-Django==4.2.10
-djangorestframework==3.14.0
+Django==5.2.19
+djangorestframework==3.18.3
 djangorestframework-simplejwt==5.3.1
-django-cors-headers==4.3.1
-django-filter==23.5
+django-cors-headers==4.9.0
+django-filter==26.2
 
 # Database
 dj-database-url==2.1.0
@@ -19,7 +19,7 @@ whitenoise==6.6.0
 gunicorn==21.2.0
 
 # Image processing
-Pillow==10.1.0
+Pillow==13.0.0
 
 #Cloudinary
-django-cloudinary-storage
+django-cloudinary-storage==0.3.0
